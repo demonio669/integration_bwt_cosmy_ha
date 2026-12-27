@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BWT Cosmy",
+        "description": "Introduce la dirección MAC Bluetooth del robot.",
+        "data": {
+          "address": "Dirección MAC (p. ej. 48:70:1E:67:3E:55)",
+          "name": "Nombre del dispositivo"
+        }
+      },
+      "confirm": {
+        "title": "BWT Cosmy detectado",
+        "description": "¿Añadir el dispositivo detectado?"
+      }
+    },
+    "error": {
+      "invalid_address": "Dirección no válida"
+    },
+    "abort": {
+      "already_configured": "Este dispositivo ya está configurado.",
+      "not_supported": "El dispositivo no está disponible actualmente."
+    }
+  },
+  "entity": {
+    "switch": {
+      "cleaning": {
+        "name": "Limpieza"
+      }
+    },
+    "sensor": {
+      "cleaning_minutes": {
+        "name": "Tiempo restante"
+      },
+      "operating_hours": {
+        "name": "Horas de funcionamiento"
+      }
+    },
+    "binary_sensor": {
+      "in_water": {
+        "name": "En el agua"
+      }
+    }
+  }
+}

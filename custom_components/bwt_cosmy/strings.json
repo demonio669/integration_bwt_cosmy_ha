@@ -31,6 +31,9 @@
     "sensor": {
       "cleaning_minutes": {
         "name": "Time remaining"
+      },
+      "operating_hours": {
+        "name": "Operating hours"
       }
     },
     "binary_sensor": {

@@ -196,6 +196,12 @@ class CosmyOperatingHoursSensor(SensorEntity, RestoreEntity):
             self._unsub_state = None
 
     def _on_state(self, cleaning: Optional[bool], _minutes: int) -> None:
+        """Schedule status handling on Home Assistant's event loop."""
+        self.hass.loop.call_soon_threadsafe(
+            self._handle_state, cleaning
+        )
+
+    def _handle_state(self, cleaning: Optional[bool]) -> None:
         """Accumulate only intervals whose cleaning state is known."""
         observed_at = time.monotonic()
         if (

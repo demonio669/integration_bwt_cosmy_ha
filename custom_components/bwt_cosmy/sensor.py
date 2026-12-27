@@ -6,7 +6,7 @@ from typing import Optional
 
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfTime
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfTime
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -160,7 +160,7 @@ class CosmyOperatingHoursSensor(SensorEntity, RestoreEntity):
         self._attr_unique_id = f"{DOMAIN}_{base}_operating_hours"
         self._attr_has_entity_name = True
         self._attr_translation_key = "operating_hours"
-        self._attr_available = coord.available
+        self._attr_available = True
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{DOMAIN}_{base}")},
             connections={(dr.CONNECTION_BLUETOOTH, address)},
@@ -175,7 +175,10 @@ class CosmyOperatingHoursSensor(SensorEntity, RestoreEntity):
     async def async_added_to_hass(self) -> None:
         """Restore the accumulated value before accepting coordinator updates."""
         last_state = await self.async_get_last_state()
-        if last_state is not None:
+        if last_state is not None and last_state.state not in (
+            STATE_UNAVAILABLE,
+            STATE_UNKNOWN,
+        ):
             try:
                 self._seconds = float(last_state.state) * 3600
             except (TypeError, ValueError):
@@ -205,16 +208,14 @@ class CosmyOperatingHoursSensor(SensorEntity, RestoreEntity):
         """Accumulate only intervals whose cleaning state is known."""
         observed_at = time.monotonic()
         if (
-            self._attr_available
-            and cleaning is not None
-            and self._last_cleaning is True
+            self._last_cleaning is True
             and self._last_observed_at is not None
         ):
             self._seconds += max(0.0, observed_at - self._last_observed_at)
 
-        self._attr_available = self.coordinator.available and cleaning is not None
-        self._last_cleaning = cleaning if self._attr_available else None
-        self._last_observed_at = observed_at if self._attr_available else None
+        state_known = self.coordinator.available and cleaning is not None
+        self._last_cleaning = cleaning if state_known else None
+        self._last_observed_at = observed_at if state_known else None
         self.async_write_ha_state()
 
     @property
